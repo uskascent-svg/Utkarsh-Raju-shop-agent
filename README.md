@@ -19,7 +19,7 @@
 
 ## 📖 Overview
 
-Welcome to **Raju's Royal Artifacts**, an interactive digital bazaar where an AI agent acts as a witty, dramatic shopkeeper! Built using **Google's Agent Development Kit (ADK)** and powered by **Gemini**, Raju inspects real-time inventory using function calling and negotiates prices with customers.
+Welcome to **Raju's Royal Artifacts**, an interactive digital bazaar where an AI agent acts as a witty, dramatic shopkeeper! Built using **Google's Agent Development Kit (ADK)** and powered by **Gemini**, Raju inspects a small in-memory inventory using function calling and negotiates prices with customers.
 
 > [!NOTE]
 > This application implements the official Google Cloud Codelab: **[Build your own "Bargaining Shopkeeper" Agent with Gemini 3 and ADK](https://codelabs.developers.google.com/agentic-app-gemini-3-adk)**.
@@ -29,9 +29,9 @@ Welcome to **Raju's Royal Artifacts**, an interactive digital bazaar where an AI
 ## ✨ Features
 
 - 🎭 **Dynamic Bargaining Persona**: Raju speaks with an Indian-English shopkeeper flair ("*Arre my friend!*", "*Wah! Special price for you!*"), selling high and countering lowball offers.
-- 🛠️ **Real-Time Function Calling**: Connected to a custom Python `check_inventory` tool to query live stock and pricing data.
+- 🛠️ **Tool Calling**: Connected to a custom Python `check_inventory` tool to query the current in-memory stock and listed prices.
 - 🚫 **Out-of-Stock Handling**: Dramatically declines sales when stock is zero (e.g. Taj Mahal).
-- ⚡ **ADK FastAPI Runtime**: Built with `google.adk.runners.InMemoryRunner` with CORS support and stateful sessions.
+- ⚡ **ADK FastAPI Runtime**: Built with `google.adk.runners.InMemoryRunner` and in-memory sessions. The shopfront and API are served from the same origin.
 - 🎨 **Glassmorphism Web UI**: Vibrant Indian bazaar aesthetic featuring shelf selection cards, character avatar, typing indicator, and responsive chat.
 - 🌍 **Cross-Platform**: Fully compatible with **Windows**, **Linux**, and **macOS**.
 
@@ -133,7 +133,7 @@ export GEMINI_API_KEY="your_actual_gemini_api_key_here"
 
 # 5. Launch FastAPI server
 export PYTHONPATH="."
-python3 -m uvicorn app.fast_api_app:app --host 0.0.0.0 --port 8000 --reload
+python3 -m uvicorn app.fast_api_app:app --host 127.0.0.1 --port 8000 --reload
 ```
 </details>
 
@@ -159,6 +159,17 @@ python3 -m pytest tests/test_agent.py
 ```
 
 ---
+
+## 🔒 Limitations and safe use
+
+- The inventory is a Python in-memory dictionary. Stock and prices reset when the process restarts; there is no persistent inventory database or checkout/payment system.
+- ADK sessions use `InMemoryRunner`; conversation state is not durable across process restarts and is not a multi-instance session store.
+- The current API does not implement user authentication, authorization, per-user quotas or rate limiting. Treat it as a local demonstration, not a public multi-user service.
+- The server should bind to `127.0.0.1` for local use. Do not expose it to the public internet without adding authentication, abuse controls, secrets management, appropriate CORS policy and deployment hardening.
+- The Gemini API key is a server-side secret. Never commit `.env`, print the key, or expose it through browser code.
+- Request and response text are not written to application logs; keep it that way when adding diagnostics.
+
+The model defaults to `gemini-3.6-flash` and can be changed with the server-side `MODEL_NAME` environment variable. Confirm model availability and provider limits before deployment.
 
 ## 📁 Directory Structure
 
