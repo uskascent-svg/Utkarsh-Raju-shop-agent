@@ -94,7 +94,8 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "[+] All tests passed!" -ForegroundColor Green
 }
 else {
-    Write-Host "[!] Tests encountered issues, continuing server launch..." -ForegroundColor Yellow
+    Write-Error "Automated tests failed. Fix the failures before launching the server."
+    exit $LASTEXITCODE
 }
 
 # 5. Launch FastAPI Server
