@@ -4,7 +4,6 @@ import logging
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from google.adk.runners import InMemoryRunner
@@ -17,14 +16,6 @@ logger = logging.getLogger("fast_api_app")
 
 app = FastAPI(title="Raju's Royal Artifacts - ADK Agent API")
 
-# Enable CORS for local testing
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Instantiate InMemoryRunner for Raju agent with app_name="app" and auto_create_session=True
 runner = InMemoryRunner(agent=root_agent, app_name="app")
@@ -92,7 +83,7 @@ async def run_agent(req: RunRequest):
         raise HTTPException(status_code=400, detail="Missing message text in request")
         
     user_text = req.newMessage.parts[0].text
-    logger.info(f"Run agent request from user={user_id}: {user_text}")
+    logger.info("Run agent request from user=%s (message_length=%d)", user_id, len(user_text))
 
     # Build Content object for ADK
     content = types.Content(
@@ -119,7 +110,7 @@ async def run_agent(req: RunRequest):
         if not response_text:
             response_text = "Arre bhai! Raju is thinking... Ask again, my friend!"
 
-        logger.info(f"Raju response: {response_text}")
+        logger.info("Agent response generated for user=%s", user_id)
 
         return {
             "appName": app_name,
@@ -132,11 +123,11 @@ async def run_agent(req: RunRequest):
         }
     except Exception as e:
         logger.error(f"Error running agent: {e}", exc_info=True)
-        err_msg = str(e)
-        if "API_KEY" in err_msg.upper() or "AUTHENTICATION" in err_msg.upper() or "CREDENTIAL" in err_msg.upper():
-            fallback = f"Arre my friend! Raju needs his GEMINI_API_KEY environment variable set to talk to the Gemini brain! (Error: {err_msg})"
+        err_msg = str(e).upper()
+        if "API_KEY" in err_msg or "AUTHENTICATION" in err_msg or "CREDENTIAL" in err_msg:
+            fallback = "Arre my friend! Raju is not configured to reach the Gemini service. Ask the operator to check the server configuration."
         else:
-            fallback = f"Arre bhai! Something unexpected happened in the bazaar: {err_msg}"
+            fallback = "Arre bhai! Something went wrong in the bazaar. Please try again in a moment."
             
         return {
             "appName": app_name,
