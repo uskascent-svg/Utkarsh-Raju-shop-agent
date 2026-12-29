@@ -81,7 +81,7 @@ echo "[+] Dependencies installed successfully."
 echo ""
 echo "[4/5] Running automated unit tests (pytest)..."
 export PYTHONPATH="."
-pytest tests/test_agent.py || echo "[!] Warning: Some tests failed, continuing setup..."
+pytest tests/test_agent.py
 
 # 5. Launch FastAPI Server & Open Browser
 echo ""
